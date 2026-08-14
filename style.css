@@ -62,6 +62,7 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  -webkit-user-select: none;
   user-select: none;
   transition: background 0.2s, color 0.2s;
 }
@@ -376,6 +377,7 @@ kbd {
   align-items: center;
   justify-content: center;
   background: var(--overlay-bg);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   border-radius: 4px;
 }
