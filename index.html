@@ -10,9 +10,29 @@
   <div class="wrapper">
     <h1 class="game-title">TETRIS</h1>
     <div class="game-container">
-      <canvas id="board" width="300" height="600"></canvas>
+      <div class="board-wrap">
+        <canvas id="board" width="300" height="600"></canvas>
+        <div id="toast" class="toast"></div>
+      </div>
 
       <aside class="panel">
+        <div class="panel-section">
+          <span class="label">MODO</span>
+          <select id="mode-select">
+            <option value="marathon">Maratón</option>
+            <option value="lines40">40 líneas</option>
+            <option value="garbage">Basura</option>
+            <option value="preset">Minado</option>
+            <option value="invisible">Invisible</option>
+            <option value="reverse">Rotación inversa</option>
+          </select>
+        </div>
+
+        <div class="panel-section">
+          <span class="label">OBJETIVO</span>
+          <span class="value small" id="objective-text">-</span>
+        </div>
+
         <div class="panel-section">
           <span class="label">SCORE</span>
           <span class="value" id="score">0</span>
@@ -27,8 +47,31 @@
         </div>
 
         <div class="panel-section">
-          <span class="label">NEXT</span>
-          <canvas id="next-canvas" width="120" height="120"></canvas>
+          <span class="label">ENERGÍA</span>
+          <div class="energy-bar">
+            <div class="energy-fill" id="energy-fill"></div>
+          </div>
+        </div>
+
+        <div class="panel-section next-hold-row">
+          <div class="mini-panel">
+            <span class="label">NEXT</span>
+            <canvas id="next-canvas" width="120" height="120"></canvas>
+          </div>
+          <div class="mini-panel">
+            <span class="label">HOLD</span>
+            <canvas id="hold-canvas" width="80" height="80"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-section queue-section hidden" id="queue-section">
+          <span class="label">COLA</span>
+          <div class="queue-list">
+            <canvas id="queue-0" width="40" height="40"></canvas>
+            <canvas id="queue-1" width="40" height="40"></canvas>
+            <canvas id="queue-2" width="40" height="40"></canvas>
+            <canvas id="queue-3" width="40" height="40"></canvas>
+          </div>
         </div>
 
         <div class="panel-section controls">
@@ -38,6 +81,8 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
+            <li><kbd>C</kbd> hold</li>
+            <li><kbd>E</kbd> habilidad</li>
             <li><kbd>P</kbd> pausa</li>
           </ul>
         </div>
@@ -57,6 +102,13 @@
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="ability-overlay" class="overlay hidden">
+      <div class="overlay-box ability-box">
+        <p class="ability-title">ELIGE UNA HABILIDAD</p>
+        <div id="ability-buttons" class="ability-buttons"></div>
       </div>
     </div>
   </div>
