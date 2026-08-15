@@ -424,3 +424,126 @@ kbd {
 #restart-btn:hover {
   background: var(--restart-hover-bg);
 }
+
+/* ---- Records / high scores ---- */
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.record-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+.record-row.empty {
+  color: var(--controls-color);
+  justify-content: flex-start;
+}
+
+.record-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-score {
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--value-color);
+}
+
+.record-row.highlight {
+  background: var(--restart-bg);
+  color: var(--restart-color);
+}
+
+.record-row.highlight .record-score {
+  color: var(--restart-color);
+}
+
+.records-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--controls-color);
+}
+
+.records-stats strong {
+  color: var(--value-color);
+}
+
+.reset-records-btn {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.15s;
+}
+
+.reset-records-btn:hover {
+  background: var(--restart-bg);
+  color: var(--restart-color);
+}
+
+.overlay-records {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 220px;
+  align-items: stretch;
+}
+
+/* ---- Name entry (new high score) ---- */
+.name-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 220px;
+}
+
+.name-entry.hidden {
+  display: none;
+}
+
+#player-name {
+  width: 100%;
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+#save-record-btn {
+  background: var(--restart-bg);
+  color: var(--restart-color);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+}
+
+#save-record-btn:hover {
+  background: var(--restart-hover-bg);
+}

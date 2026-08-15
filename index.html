@@ -94,6 +94,16 @@
             <span class="switch-track"></span>
           </label>
         </div>
+
+        <div class="panel-section records-section" id="records-section">
+          <span class="label">RÉCORDS</span>
+          <div class="records-list" id="records-list"></div>
+          <div class="records-stats">
+            <span class="records-stat">Mejor combo: <strong id="best-combo">0</strong></span>
+            <span class="records-stat">Máx. líneas: <strong id="max-lines-record">0</strong></span>
+          </div>
+          <button id="reset-records-btn" class="reset-records-btn">Resetear records</button>
+        </div>
       </aside>
     </div>
 
@@ -101,6 +111,22 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+
+        <div class="name-entry hidden" id="name-entry">
+          <label class="label" for="player-name">¡Nuevo récord! Introduce tu nombre</label>
+          <input type="text" id="player-name" maxlength="12" placeholder="AAA" autocomplete="off" />
+          <button id="save-record-btn">Guardar</button>
+        </div>
+
+        <div class="overlay-records">
+          <span class="label">RÉCORDS</span>
+          <div class="records-list" id="overlay-records-list"></div>
+          <div class="records-stats">
+            <span class="records-stat">Mejor combo: <strong id="overlay-best-combo">0</strong></span>
+            <span class="records-stat">Máx. líneas: <strong id="overlay-max-lines">0</strong></span>
+          </div>
+        </div>
+
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
