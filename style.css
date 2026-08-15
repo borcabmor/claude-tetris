@@ -237,7 +237,8 @@ kbd {
 }
 
 /* ---- Mode select / objective ---- */
-#mode-select {
+#mode-select,
+#skin-select {
   background: var(--kbd-bg);
   color: var(--text);
   border: 1px solid var(--kbd-border);
@@ -423,4 +424,11 @@ kbd {
 
 #restart-btn:hover {
   background: var(--restart-hover-bg);
+}
+
+/* ---- Skin: Neón ---- */
+body.skin-neon {
+  --board-bg: #000000;
+  --board-border: #1a1a2a;
+  --board-shadow: rgba(0, 255, 255, 0.15);
 }

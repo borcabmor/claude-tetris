@@ -85,6 +85,23 @@ const THEME_COLORS = {
 };
 const THEME_STORAGE_KEY = 'tetris-theme';
 
+function lightenColor(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 0xff, g = (n >> 8) & 0xff, b = n & 0xff;
+  const mix = c => Math.round(c + (255 - c) * amt);
+  return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+}
+
+const PASTEL_COLORS = COLORS.map(c => (c ? lightenColor(c, 0.45) : null));
+
+const SKINS = {
+  retro: { colors: COLORS },
+  neon: { colors: COLORS },
+  pastel: { colors: PASTEL_COLORS },
+  pixel: { colors: COLORS },
+};
+const SKIN_STORAGE_KEY = 'tetris-skin';
+
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -100,6 +117,7 @@ const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeToggle = document.getElementById('theme-toggle');
 const modeSelect = document.getElementById('mode-select');
+const skinSelect = document.getElementById('skin-select');
 const objectiveText = document.getElementById('objective-text');
 const energyFillEl = document.getElementById('energy-fill');
 const toastEl = document.getElementById('toast');
@@ -109,6 +127,7 @@ const abilityButtonsEl = document.getElementById('ability-buttons');
 
 let board, current, queue, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let theme = 'dark';
+let skin = 'retro';
 let hold, canHold, energy, comboCount, backToBackTetris, lastActionWasRotate;
 let powerUpLinesCounter, pendingPowerUp, pendingSingleReward, extendedPreview;
 let slowMoUntil, freezeUntil, undoSnapshot, abilityMenuOpen;
@@ -427,15 +446,65 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const palette = (SKINS[skin] || SKINS.retro).colors;
+  const color = palette[colorIndex] || COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  context.fillStyle = THEME_COLORS[theme].highlight;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+
+  const px = x * size + 1, py = y * size + 1, s = size - 2;
+
+  if (skin === 'neon') {
+    context.fillStyle = '#0a0a0f';
+    context.fillRect(px, py, s, s);
+    context.shadowBlur = size * 0.6;
+    context.shadowColor = color;
+    context.fillStyle = color;
+    context.fillRect(px + 2, py + 2, s - 4, s - 4);
+    context.shadowBlur = 0;
+    context.strokeStyle = color;
+    context.lineWidth = 1.5;
+    context.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+  } else if (skin === 'pastel') {
+    const canRound = typeof context.roundRect === 'function';
+    const radius = Math.min(6, s / 4);
+    context.fillStyle = color;
+    if (canRound) {
+      context.beginPath();
+      context.roundRect(px, py, s, s, radius);
+      context.fill();
+    } else {
+      context.fillRect(px, py, s, s);
+    }
+    context.fillStyle = 'rgba(255,255,255,0.5)';
+    if (canRound) {
+      context.beginPath();
+      context.roundRect(px, py, s, 4, [radius, radius, 0, 0]);
+      context.fill();
+    } else {
+      context.fillRect(px, py, s, 4);
+    }
+  } else if (skin === 'pixel') {
+    context.fillStyle = color;
+    context.fillRect(px, py, s, s);
+    // Fixed 3x3 checker overlay (cheap: at most 5 extra fillRect calls per block).
+    const step = s / 3;
+    context.fillStyle = 'rgba(255,255,255,0.14)';
+    context.fillRect(px, py, step, step);
+    context.fillRect(px + step * 2, py + step, step, step);
+    context.fillStyle = 'rgba(0,0,0,0.14)';
+    context.fillRect(px + step, py, step, step);
+    context.fillRect(px, py + step * 2, step, step);
+    context.fillStyle = THEME_COLORS[theme].highlight;
+    context.fillRect(px, py, s, 4);
+  } else {
+    context.fillStyle = color;
+    context.fillRect(px, py, s, s);
+    context.fillStyle = THEME_COLORS[theme].highlight;
+    context.fillRect(px, py, s, 4);
+  }
+
   const glyph = POWER_GLYPHS[colorIndex];
   if (glyph) {
-    context.fillStyle = '#000';
+    context.fillStyle = skin === 'neon' ? '#fff' : '#000';
     context.font = `${Math.floor(size * 0.6)}px sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
@@ -636,6 +705,16 @@ function applyTheme(newTheme) {
   localStorage.setItem(THEME_STORAGE_KEY, theme);
 }
 
+function applySkin(newSkin) {
+  skin = SKINS[newSkin] ? newSkin : 'retro';
+  document.body.classList.toggle('skin-neon', skin === 'neon');
+  if (skinSelect) skinSelect.value = skin;
+  localStorage.setItem(SKIN_STORAGE_KEY, skin);
+  if (queue && queue.length) drawNext();
+  drawHold();
+  drawQueueList();
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
@@ -831,5 +910,10 @@ themeToggle.addEventListener('change', () => {
 
 modeSelect.addEventListener('change', () => init(modeSelect.value));
 
+if (skinSelect) {
+  skinSelect.addEventListener('change', () => applySkin(skinSelect.value));
+}
+
 applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark');
+applySkin(localStorage.getItem(SKIN_STORAGE_KEY) || 'retro');
 init(modeSelect.value);
