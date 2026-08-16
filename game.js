@@ -88,6 +88,19 @@ const HIGHSCORES_STORAGE_KEY = 'tetris-highscores';
 const STATS_STORAGE_KEY = 'tetris-stats';
 const MAX_HIGHSCORES = 5;
 
+const SKINS = ['retro', 'neon', 'pastel', 'pixel'];
+const SKIN_STORAGE_KEY = 'tetris-skin';
+
+function shadeColor(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const target = amount >= 0 ? 255 : 0;
+  const mix = c => Math.round(c + (target - c) * Math.abs(amount));
+  return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+}
+
+const PASTEL_COLORS = COLORS.map(c => c ? shadeColor(c, 0.55) : null);
+
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -102,6 +115,7 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const skinSelect = document.getElementById('skin-select');
 const modeSelect = document.getElementById('mode-select');
 const objectiveText = document.getElementById('objective-text');
 const energyFillEl = document.getElementById('energy-fill');
@@ -126,6 +140,7 @@ const startLevelSelect = document.getElementById('start-level-select');
 
 let board, current, queue, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let theme = 'dark';
+let skin = 'retro';
 let hold, canHold, energy, comboCount, backToBackTetris, lastActionWasRotate;
 let powerUpLinesCounter, pendingPowerUp, pendingSingleReward, extendedPreview;
 let slowMoUntil, freezeUntil, undoSnapshot, abilityMenuOpen;
@@ -445,23 +460,90 @@ function updateHUD() {
   energyFillEl.classList.toggle('ready', energy >= 100);
 }
 
+function roundRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+function drawRetroBlock(context, px, py, size, color) {
+  context.fillStyle = color;
+  context.fillRect(px + 1, py + 1, size - 2, size - 2);
+  context.fillStyle = THEME_COLORS[theme].highlight;
+  context.fillRect(px + 1, py + 1, size - 2, 4);
+}
+
+function drawNeonBlock(context, px, py, size, color) {
+  const baseAlpha = context.globalAlpha;
+  context.fillStyle = '#08080c';
+  context.fillRect(px + 1, py + 1, size - 2, size - 2);
+  context.shadowColor = color;
+  context.shadowBlur = size * 0.7;
+  context.fillStyle = color;
+  context.globalAlpha = baseAlpha * 0.55;
+  context.fillRect(px + 3, py + 3, size - 6, size - 6);
+  context.shadowBlur = 0;
+  context.globalAlpha = baseAlpha;
+  context.strokeStyle = color;
+  context.lineWidth = 2;
+  context.strokeRect(px + 1.5, py + 1.5, size - 3, size - 3);
+}
+
+function drawPastelBlock(context, px, py, size, color) {
+  const r = size * 0.25;
+  roundRectPath(context, px + 1, py + 1, size - 2, size - 2, r);
+  context.fillStyle = color;
+  context.fill();
+  context.strokeStyle = 'rgba(255,255,255,0.7)';
+  context.lineWidth = 1.5;
+  context.stroke();
+}
+
+function drawPixelBlock(context, px, py, size, color) {
+  context.fillStyle = color;
+  context.fillRect(px + 1, py + 1, size - 2, size - 2);
+  const cell = Math.max(2, Math.floor(size / 6));
+  const dark = shadeColor(color, -0.25);
+  const light = shadeColor(color, 0.2);
+  for (let yy = 0; yy < size - 2; yy += cell) {
+    for (let xx = 0; xx < size - 2; xx += cell) {
+      const checker = (Math.floor(xx / cell) + Math.floor(yy / cell)) % 2;
+      context.fillStyle = checker === 0 ? light : dark;
+      context.fillRect(px + 1 + xx, py + 1 + yy, cell, cell);
+    }
+  }
+  context.strokeStyle = 'rgba(0,0,0,0.5)';
+  context.lineWidth = 1;
+  context.strokeRect(px + 1.5, py + 1.5, size - 3, size - 3);
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const px = x * size, py = y * size;
+
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  context.fillStyle = THEME_COLORS[theme].highlight;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  if (skin === 'neon') drawNeonBlock(context, px, py, size, COLORS[colorIndex]);
+  else if (skin === 'pastel') drawPastelBlock(context, px, py, size, PASTEL_COLORS[colorIndex]);
+  else if (skin === 'pixel') drawPixelBlock(context, px, py, size, COLORS[colorIndex]);
+  else drawRetroBlock(context, px, py, size, COLORS[colorIndex]);
+  context.restore();
+
   const glyph = POWER_GLYPHS[colorIndex];
   if (glyph) {
-    context.fillStyle = '#000';
+    context.save();
+    context.globalAlpha = alpha ?? 1;
+    context.fillStyle = skin === 'pastel' ? '#333' : '#000';
     context.font = `${Math.floor(size * 0.6)}px sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText(glyph, x * size + size / 2, y * size + size / 2 + 1);
+    context.fillText(glyph, px + size / 2, py + size / 2 + 1);
+    context.restore();
   }
-  context.globalAlpha = 1;
 }
 
 function drawGrid() {
@@ -761,6 +843,19 @@ function applyTheme(newTheme) {
   localStorage.setItem(THEME_STORAGE_KEY, theme);
 }
 
+function applySkin(newSkin) {
+  skin = SKINS.includes(newSkin) ? newSkin : 'retro';
+  document.body.dataset.skin = skin;
+  if (skinSelect) skinSelect.value = skin;
+  localStorage.setItem(SKIN_STORAGE_KEY, skin);
+  if (queue) {
+    draw();
+    drawNext();
+    drawHold();
+    drawQueueList();
+  }
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
@@ -1005,5 +1100,8 @@ themeToggle.addEventListener('change', () => {
 
 modeSelect.addEventListener('change', () => init(modeSelect.value));
 
+skinSelect.addEventListener('change', () => applySkin(skinSelect.value));
+
 applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark');
+applySkin(localStorage.getItem(SKIN_STORAGE_KEY) || 'retro');
 init(modeSelect.value);

@@ -252,6 +252,45 @@ kbd {
   letter-spacing: 0;
 }
 
+/* ---- Skin select ---- */
+#skin-select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+/* ---- Skin: neon ---- */
+body[data-skin="neon"] #board,
+body[data-skin="neon"] #next-canvas,
+body[data-skin="neon"] #hold-canvas,
+body[data-skin="neon"] .queue-list canvas {
+  background: #000;
+  border-color: #123a3a;
+  box-shadow: 0 0 30px rgba(0, 255, 220, 0.15);
+}
+
+/* ---- Skin: pastel ---- */
+body[data-skin="pastel"] #board,
+body[data-skin="pastel"] #next-canvas,
+body[data-skin="pastel"] #hold-canvas,
+body[data-skin="pastel"] .queue-list canvas {
+  background: #fdf5f8;
+  border-color: #f0d9e5;
+  border-radius: 14px;
+}
+
+/* ---- Skin: pixel art ---- */
+body[data-skin="pixel"] #board,
+body[data-skin="pixel"] #next-canvas,
+body[data-skin="pixel"] #hold-canvas,
+body[data-skin="pixel"] .queue-list canvas {
+  image-rendering: pixelated;
+}
+
 /* ---- Energy bar ---- */
 .energy-bar {
   width: 100%;
