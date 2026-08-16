@@ -424,3 +424,135 @@ kbd {
 #restart-btn:hover {
   background: var(--restart-hover-bg);
 }
+
+/* ---- Highscores ---- */
+.highscore-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  counter-reset: rank;
+}
+
+.highscore-list li {
+  counter-increment: rank;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--controls-color);
+}
+
+.highscore-list li::before {
+  content: counter(rank) '.';
+  color: var(--label-color);
+  margin-right: 4px;
+}
+
+.highscore-list li .hs-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.highscore-list li .hs-score {
+  color: var(--value-color);
+  font-weight: 700;
+}
+
+.highscore-list li.empty {
+  color: var(--label-color);
+  font-style: italic;
+}
+
+.highscore-list li.current-entry {
+  color: var(--overlay-title-color);
+  font-weight: 700;
+}
+
+.highscore-list li.current-entry .hs-score {
+  color: var(--overlay-title-color);
+}
+
+.stats-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats-row .value.small {
+  color: var(--controls-color);
+}
+
+.reset-btn {
+  background: transparent;
+  color: var(--controls-color);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.reset-btn:hover {
+  background: var(--kbd-bg);
+  color: var(--text);
+}
+
+.overlay-highscore-list {
+  width: 220px;
+  margin-top: 4px;
+}
+
+.highscore-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.highscore-entry.hidden {
+  display: none;
+}
+
+.new-record-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--overlay-title-color);
+  letter-spacing: 0.5px;
+}
+
+.highscore-entry-row {
+  display: flex;
+  gap: 6px;
+}
+
+#player-name-input {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  width: 140px;
+}
+
+#save-score-btn {
+  background: var(--restart-bg);
+  color: var(--restart-color);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#save-score-btn:hover {
+  background: var(--restart-hover-bg);
+}
