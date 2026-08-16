@@ -94,6 +94,16 @@
             <span class="switch-track"></span>
           </label>
         </div>
+
+        <div class="panel-section highscores-section">
+          <span class="label">RECORDS</span>
+          <ol class="highscore-list" id="highscore-list"></ol>
+          <div class="stats-row">
+            <span class="value small">Combo: <span id="stat-best-combo">0</span></span>
+            <span class="value small">Líneas: <span id="stat-max-lines">0</span></span>
+          </div>
+          <button id="reset-scores-btn" class="reset-btn">Resetear records</button>
+        </div>
       </aside>
     </div>
 
@@ -101,6 +111,14 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="highscore-entry" class="highscore-entry hidden">
+          <p class="new-record-label">¡NUEVO RÉCORD! Introduce tu nombre</p>
+          <div class="highscore-entry-row">
+            <input type="text" id="player-name-input" maxlength="12" placeholder="Jugador" autocomplete="off" />
+            <button id="save-score-btn">Guardar</button>
+          </div>
+        </div>
+        <ol class="highscore-list overlay-highscore-list" id="overlay-highscore-list"></ol>
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
